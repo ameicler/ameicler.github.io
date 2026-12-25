@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arbre de famille</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta property="og:title" content="Arbre de famille">
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f1e7;color:#6f655b;font:18px/1.5 Georgia,serif;text-align:center}
+p{padding:0 32px;max-width:26em}
+</style>
+</head>
+<body>
+<p id="m">L'arbre s'ouvre…</p>
+<script>
+(async()=>{
+  const dire=t=>{document.getElementById('m').textContent=t};
+  let c=new URLSearchParams(location.search).get('c');
+  try{if(c)localStorage.setItem('arbre-c',c);else c=localStorage.getItem('arbre-c')}catch{}
+  if(!c){dire("Il manque la fin du lien. Demandez à la personne qui vous l'a envoyé de vous le renvoyer en entier.");return}
+  let k;
+  try{k=await crypto.subtle.importKey('raw',Uint8Array.from(atob(c.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0)),'AES-GCM',false,['decrypt'])}
+  catch{dire("Le lien est incomplet. Demandez à la personne qui vous l'a envoyé de vous le renvoyer.");return}
+  let b;
+  try{const r=await fetch('d/page.bin',{cache:'no-cache'});if(!r.ok)throw 0;b=await r.arrayBuffer()}
+  catch{dire("La page n'a pas pu se charger. Vérifiez la connexion, puis rechargez.");return}
+  let h;
+  try{h=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12)))}
+  catch{dire("Le lien est incomplet. Demandez à la personne qui vous l'a envoyé de vous le renvoyer.");return}
+  window.__cle=k;
+  document.open();document.write(h);document.close();
+})();
+</script>
+</body>
+</html>
